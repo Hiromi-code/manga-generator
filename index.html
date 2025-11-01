@@ -1,0 +1,367 @@
+﻿<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>4コママンガジェネレーター</title>
+    <meta name="description" content="子供向け4コマ漫画ワークショップツール">
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+                'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+                sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    
+    <script type="text/babel">
+        const { useState } = React;
+        const Sparkles = ({ size, className }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>
+                <path d="M5 3v4"/>
+                <path d="M19 17v4"/>
+                <path d="M3 5h4"/>
+                <path d="M17 19h4"/>
+            </svg>
+        );
+        
+        const Settings = ({ size }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
+                <circle cx="12" cy="12" r="3"/>
+            </svg>
+        );
+        
+        const X = ({ size }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M18 6 6 18"/>
+                <path d="m6 6 12 12"/>
+            </svg>
+        );
+        
+        const Plus = ({ size }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M5 12h14"/>
+                <path d="M12 5v14"/>
+            </svg>
+        );
+        
+        const Trash2 = ({ size }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M3 6h18"/>
+                <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
+                <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+                <line x1="10" x2="10" y1="11" y2="17"/>
+                <line x1="14" x2="14" y1="11" y2="17"/>
+            </svg>
+        );
+        
+        const RotateCcw = ({ size }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                <path d="M3 3v5h5"/>
+            </svg>
+        );
+
+        const ManagaStoryGenerator = () => {
+          const [result, setResult] = useState(null);
+          const [isAnimating, setIsAnimating] = useState(false);
+          const [showSettings, setShowSettings] = useState(false);
+
+          const [elements, setElements] = useState({
+            when: ['春', '夏', '秋', '冬', '朝', '夜', '雨の日', '晴れた日', '祭りの日（花火の夜）', 'ハロウィンの夜', 'クリスマスの日', '初日の出（元旦）', '台風に日', '流れ星が出る夜', '運動会の日', '雷が鳴った時', '自転車に乗っている時', '泳いでいる時', '歩いている時', '猫があくびをした時', 'くしゃみが出そうで出ない時', '風船が割れた瞬間', 'シャボン玉をふいている時', 'おにぎりを落とした時', 'ガチャを回してレアが出た時', '魚が釣れた瞬間', 'かき氷がとけてきた時', '風で帽子が飛んだ時', 'スケボーで転びそうな時', 'ジャンプしている瞬間', 'パンケーキをひっくり返した時', '花火に火をつけた瞬間', 'UFOを見つけた時', 'かばんの中でジュースがこぼれた時', '風鈴が鳴った時'],
+            who: ['ガイコツが', 'おばあちゃんが', 'ぶたが', 'となりの家の人が', '禰豆子が', 'ちいかわが', '勇者が', 'おじいちゃんが', 'くまもんが', 'お母さんが', 'お父さんが', 'ドラえもんが', 'エルフが', '犬が', '先生が', 'ねこが', 'うさぎが', 'ちょうちょうが', 'ロボットが', 'おばけが', 'きょうりゅうが', 'ライオンが', 'ペンギンが', 'ドラゴンが', 'ヒーローが', 'アイドルが', 'まほうつかいが', 'にんじゃが', 'きつねが', 'たぬきが', 'カエルが', 'カメが', 'サメが', 'パンダが', '宇宙人が', '配信者が', 'サッカー選手が', 'スケボー少年が', 'スライムが', '料理人が（サンジ）', '探偵が（虫眼鏡）', '悪役令嬢が'],
+            where: ['滑り台の上で', '道で', 'お墓で', '大きな猫の背中の上で', '空港で', 'お花畑で', 'バレーボールのコートの中で', '体育館で', '森で', '海で', 'ピラミッドで', '宇宙で', '学校で', '公園で', 'お城で', '山で', 'お店で', '遊園地で', '図書館で', '雲の上で', 'コンビニで', '水族館で', '動物園で', '神社で', '野球場で', 'サッカースタジアムで', '温泉で', '砂漠で', '月面で', 'キャンプ場で', '天国で', '地獄で', 'キャンプ場で', 'バス停で', '家の中で', '田んぼで', '古墳で', '焚火のそばで'],
+            what: ['何もしたくないとやだやだした', 'ヒミツの扉をあけた', '本当の正体をあらわした', '鼻毛が伸びた', '悪魔になった', 'お化けになった', 'おそうじをした', '悪い顔をした', 'TikTokした', 'すっぱい梅干を食べた', 'プリンを食べた', '合体して大きくなった', '猫に引っかかれた', '進化した', '火をふいた', '勝負に負けた', '召喚した', '転生した', '手をつないだ', '野球をした', 'アイスキャンディーの当たりがでた', '魚になった', 'バドミントンをした', 'ダンスをした', '空を飛んだ', '歌を歌った', '宝物を見つけた', '友達になった', '冒険をした', '料理をした', '魔法を使った', '笑った', '変身した', '釣りをした', 'キャンプをした', '写真を撮った', 'ライブ配信した', 'ガチャを回した', 'スライムにぶつかった', '合体した', 'ステージをクリアした', '必殺技を出した', '宝箱を開けた', 'スイカを割った', 'タイムスリップした（渦）', 'ボスと対決した（体力ゲージ）', 'ドローンを操縦した（コントローラー）', 'スパイごっこをした', 'ロボを修理した']
+          });
+
+          const [newItems, setNewItems] = useState({
+            when: '',
+            who: '',
+            where: '',
+            what: ''
+          });
+
+          const categoryLabels = {
+            when: 'いつ',
+            who: 'だれが',
+            where: 'どこで',
+            what: 'なにをした'
+          };
+
+          const categoryColors = {
+            when: 'purple',
+            who: 'blue',
+            where: 'green',
+            what: 'orange'
+          };
+
+          const generateStory = () => {
+            setIsAnimating(true);
+            
+            setTimeout(() => {
+              const randomWhen = elements.when[Math.floor(Math.random() * elements.when.length)];
+              const randomWho = elements.who[Math.floor(Math.random() * elements.who.length)];
+              const randomWhere = elements.where[Math.floor(Math.random() * elements.where.length)];
+              const randomWhat = elements.what[Math.floor(Math.random() * elements.what.length)];
+
+              setResult({
+                when: randomWhen,
+                who: randomWho,
+                where: randomWhere,
+                what: randomWhat
+              });
+              
+              setIsAnimating(false);
+            }, 800);
+          };
+
+          const resetGame = () => {
+            setResult(null);
+          };
+
+          const addItem = (category) => {
+            if (newItems[category].trim()) {
+              setElements(prev => ({
+                ...prev,
+                [category]: [...prev[category], newItems[category].trim()]
+              }));
+              setNewItems(prev => ({
+                ...prev,
+                [category]: ''
+              }));
+            }
+          };
+
+          const removeItem = (category, index) => {
+            setElements(prev => ({
+              ...prev,
+              [category]: prev[category].filter((_, i) => i !== index)
+            }));
+          };
+
+          const downloadJSON = () => {
+            const dataStr = JSON.stringify(elements, null, 2);
+            const dataBlob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'manga-elements.json';
+            link.click();
+          };
+
+          const handleFileUpload = (event) => {
+            const file = event.target.files[0];
+            if (file) {
+              const reader = new FileReader();
+              reader.onload = (e) => {
+                try {
+                  const json = JSON.parse(e.target.result);
+                  setElements(json);
+                  alert('データを読み込みました！');
+                } catch (error) {
+                  alert('ファイルの読み込みに失敗しました。正しいJSON形式か確認してください。');
+                }
+              };
+              reader.readAsText(file);
+            }
+          };
+
+          return (
+            <div className="min-h-screen bg-gradient-to-br from-purple-400 via-pink-400 to-yellow-300 p-4 sm:p-8">
+              <div className="max-w-6xl mx-auto">
+                <div className="flex justify-between items-center mb-4">
+                  <h1 className="text-3xl sm:text-5xl font-bold text-white drop-shadow-lg">
+                    🎨 4コママンガジェネレーター
+                  </h1>
+                  <button
+                    onClick={() => setShowSettings(!showSettings)}
+                    className="bg-white bg-opacity-20 hover:bg-opacity-30 text-white p-3 rounded-full transition-all"
+                  >
+                    <Settings size={28} />
+                  </button>
+                </div>
+
+                {!showSettings ? (
+                  <>
+                    <p className="text-white text-center text-lg sm:text-xl mb-8 drop-shadow">
+                      ボタンをおして、マンガのおはなしをつくろう！
+                    </p>
+
+                    {!result ? (
+                      <div className="flex justify-center">
+                        <button
+                          onClick={generateStory}
+                          disabled={isAnimating}
+                          className="bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-600 hover:to-orange-600 text-white font-bold py-6 sm:py-8 px-12 sm:px-16 rounded-full text-2xl sm:text-3xl shadow-2xl transform hover:scale-105 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-4"
+                        >
+                          <Sparkles size={32} className="sm:w-10 sm:h-10" />
+                          {isAnimating ? 'えらんでるよ...' : 'スタート！'}
+                          <Sparkles size={32} className="sm:w-10 sm:h-10" />
+                        </button>
+                      </div>
+                    ) : (
+                      <>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 mb-8" style={{animation: 'fadeIn 0.5s ease-out'}}>
+                          <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-2xl transform hover:scale-105 transition-all">
+                            <div className="text-center">
+                              <div className="text-xl sm:text-2xl font-bold text-purple-600 mb-4">⏰ いつ</div>
+                              <div className="text-3xl sm:text-4xl font-bold text-gray-800">{result.when}</div>
+                            </div>
+                          </div>
+
+                          <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-2xl transform hover:scale-105 transition-all">
+                            <div className="text-center">
+                              <div className="text-xl sm:text-2xl font-bold text-blue-600 mb-4">👤 だれが</div>
+                              <div className="text-3xl sm:text-4xl font-bold text-gray-800">{result.who}</div>
+                            </div>
+                          </div>
+
+                          <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-2xl transform hover:scale-105 transition-all">
+                            <div className="text-center">
+                              <div className="text-xl sm:text-2xl font-bold text-green-600 mb-4">📍 どこで</div>
+                              <div className="text-3xl sm:text-4xl font-bold text-gray-800">{result.where}</div>
+                            </div>
+                          </div>
+
+                          <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-2xl transform hover:scale-105 transition-all">
+                            <div className="text-center">
+                              <div className="text-xl sm:text-2xl font-bold text-orange-600 mb-4">✨ なにをした</div>
+                              <div className="text-3xl sm:text-4xl font-bold text-gray-800">{result.what}</div>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="bg-white bg-opacity-90 rounded-3xl p-6 sm:p-8 shadow-2xl mb-8">
+                          <h2 className="text-2xl sm:text-3xl font-bold text-center text-gray-800 mb-4">
+                            📖 できたおはなし
+                          </h2>
+                          <p className="text-xl sm:text-2xl text-center text-gray-700 leading-relaxed">
+                            <span className="font-bold text-purple-600">{result.when}</span>、
+                            <span className="font-bold text-blue-600">{result.who}</span>
+                            <span className="font-bold text-green-600">{result.where}</span>
+                            <span className="font-bold text-orange-600">{result.what}</span>
+                          </p>
+                        </div>
+
+                        <div className="flex justify-center">
+                          <button
+                            onClick={resetGame}
+                            className="bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 text-white font-bold py-4 sm:py-6 px-12 sm:px-16 rounded-full text-xl sm:text-2xl shadow-2xl transform hover:scale-105 transition-all duration-200 flex items-center gap-3"
+                          >
+                            <RotateCcw size={28} />
+                            かんりょう
+                          </button>
+                        </div>
+                      </>
+                    )}
+                  </>
+                ) : (
+                  <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-2xl">
+                    <div className="flex justify-between items-center mb-6">
+                      <h2 className="text-2xl sm:text-3xl font-bold text-gray-800">⚙️ せってい</h2>
+                      <button
+                        onClick={() => setShowSettings(false)}
+                        className="text-gray-500 hover:text-gray-700"
+                      >
+                        <X size={32} />
+                      </button>
+                    </div>
+
+                    <div className="mb-6 flex flex-col sm:flex-row gap-4">
+                      <button
+                        onClick={downloadJSON}
+                        className="flex-1 bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 px-6 rounded-lg transition-all"
+                      >
+                        📥 データをダウンロード
+                      </button>
+                      <label className="flex-1 bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-6 rounded-lg transition-all cursor-pointer text-center">
+                        📤 データをアップロード
+                        <input
+                          type="file"
+                          accept=".json"
+                          onChange={handleFileUpload}
+                          className="hidden"
+                        />
+                      </label>
+                    </div>
+
+                    <div className="space-y-6">
+                      {Object.keys(elements).map(category => (
+                        <div key={category} className="border-2 border-gray-200 rounded-2xl p-4 sm:p-6">
+                          <h3 className={`text-xl sm:text-2xl font-bold mb-4 text-${categoryColors[category]}-600`}>
+                            {categoryLabels[category]} ({elements[category].length}こ)
+                          </h3>
+                          
+                          <div className="flex gap-2 mb-4">
+                            <input
+                              type="text"
+                              value={newItems[category]}
+                              onChange={(e) => setNewItems(prev => ({ ...prev, [category]: e.target.value }))}
+                              onKeyPress={(e) => e.key === 'Enter' && addItem(category)}
+                              placeholder="あたらしいこうもくをついか"
+                              className="flex-1 px-4 py-2 border-2 border-gray-300 rounded-lg text-lg focus:outline-none focus:border-blue-500"
+                            />
+                            <button
+                              onClick={() => addItem(category)}
+                              className={`bg-${categoryColors[category]}-500 hover:bg-${categoryColors[category]}-600 text-white p-2 rounded-lg transition-all`}
+                            >
+                              <Plus size={24} />
+                            </button>
+                          </div>
+
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-60 overflow-y-auto">
+                            {elements[category].map((item, index) => (
+                              <div
+                                key={index}
+                                className="flex justify-between items-center bg-gray-100 px-4 py-2 rounded-lg"
+                              >
+                                <span className="text-gray-800">{item}</span>
+                                <button
+                                  onClick={() => removeItem(category, index)}
+                                  className="text-red-500 hover:text-red-700 transition-all"
+                                >
+                                  <Trash2 size={18} />
+                                </button>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+              
+              <style>{`
+                @keyframes fadeIn {
+                  from {
+                    opacity: 0;
+                    transform: translateY(20px);
+                  }
+                  to {
+                    opacity: 1;
+                    transform: translateY(0);
+                  }
+                }
+              `}</style>
+            </div>
+          );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<ManagaStoryGenerator />);
+    </script>
+</body>
+</html>
